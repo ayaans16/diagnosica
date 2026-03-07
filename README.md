@@ -1,87 +1,231 @@
-# Diagnosica
+<div align="center">
+    <img src="https://cdn.discordapp.com/emojis/1008463103324848268.gif" width="50"/>
+  <h1>Diagnosica</h1>
+    A medical image diagnosis assistant focused on brain tumor detection using deep learning.  <br>
+    https://www.diagnosica.ayaanshaikh.ca<br>
+    <sub>Built using Python, TensorFlow & Keras</sub>
+   <br><br>
+The project combines machine learning, backend infrastructure, and modern web deployment to deliver a complete end-to-end diagnostic system.
+</div>
 
-Diagnosica is a medical image diagnosis assistant focused on brain tumor detection using deep learning.  
-This project includes training scripts, model files, and a backend API to serve predictions.
+---
+
+## Live Architecture
+
+Frontend:
+https://diagnosica.ayaanshaikh.ca
+
+API Endpoint:
+https://brainapi.ayaanshaikh.ca/predict
+
+```
+User Upload
+     ↓
+Frontend (Vercel)
+     ↓
+Flask API (Gunicorn + Nginx)
+     ↓
+TensorFlow CNN Model
+     ↓
+Prediction Response
+```
 
 ---
 
 ## Features
 
-- Train a convolutional neural network on brain MRI images
-- Save and load the trained TensorFlow model
-- REST API backend for serving predictions (Flask/FastAPI/etc.)
-- Git LFS support for managing large model files (`.h5`)
+- Brain tumor detection using MRI scans-
+- Deep learning convolutional neural network (CNN)
+- Real-time predictions through a REST API
+- Drag-and-drop image upload interface
+- Confidence score for predictions
+- Fully deployed production backend
 
 ---
 
-## Getting Started
+## Tech Stack
 
-### Prerequisites
+### Machine Learning
 
-- Python 3.10+
-- [pyenv](https://github.com/pyenv/pyenv) for managing Python versions (optional but recommended)
-- [Git Large File Storage (LFS)](https://git-lfs.github.com/) installed
+* TensorFlow
+* Keras
+* NumPy
+* Pillow
 
-### Installation
+### Backend
 
-1. Clone the repository:
+* Python
+* Flask
+* Gunicorn
+* Nginx
 
-   ```bash
-   git clone https://github.com/ayaannshaikhh/diagnosica.git
-   cd diagnosica
-   ```
+### Infrastructure
 
-2. Install and activate the Python environment (using `pyenv` or `venv`):
+* Linux VPS
+* Systemd service management
+* Cloudflare DNS
+* HTTPS via Certbot
 
-   ```bash
-   pyenv install 3.10.13  # if not already installed
-   pyenv virtualenv 3.10.13 tf-venv
-   pyenv activate tf-venv
-   ```
+### Frontend
 
-3. Install Python dependencies:
-
-   ```bash
-   pip install -r requirements.txt
-   ```
-
-4. Make sure Git LFS is tracking the large model file:
-
-   ```bash
-   git lfs install
-   git lfs pull
-   ```
+* HTML
+* CSS
+* JavaScript
+* Deployed on Vercel
 
 ---
 
-## Usage
+## Model Overview
 
-### Train the model
+The brain tumor detection model is a convolutional neural network trained on labeled MRI images.
 
-```bash
-python train_model.py
+Architecture:
+
+```
+Conv2D (32 filters)
+MaxPooling
+
+Conv2D (64 filters)
+MaxPooling
+
+Conv2D (128 filters)
+MaxPooling
+
+Flatten
+Dropout
+
+Dense (128)
+Dense (1 sigmoid)
 ```
 
-This script loads training images, trains the model, and saves the output to `backend/model/brain_tumor_model.h5`.
+The model outputs a probability score representing the likelihood that a tumor is present.
 
-### Run the backend API
+---
 
-```bash
+## API Usage
+
+Endpoint:
+
+```
+POST /predict
+```
+
+Example request:
+
+```
+curl -X POST https://brainapi.ayaanshaikh.ca/predict \
+-F "file=@brain_mri.jpg"
+```
+
+Example response:
+
+```
+{
+  "prediction": 0.65,
+  "tumor": true
+}
+```
+
+Prediction logic:
+
+* `tumor = true` if prediction ≥ 0.5
+* `tumor = false` if prediction < 0.5
+
+---
+
+## Local Development
+
+Clone the repository:
+
+```
+git clone https://github.com/YOUR_USERNAME/diagnosica.git
+cd diagnosica
+```
+
+Create a virtual environment:
+
+```
+python3 -m venv .venv
+source .venv/bin/activate
+```
+
+Install dependencies:
+
+```
+pip install -r requirements.txt
+```
+
+Run the backend:
+
+```
 python backend/app.py
 ```
 
-The backend serves predictions via a REST endpoint.
+The API will run at:
+
+```
+http://localhost:5000
+```
 
 ---
 
-## Notes
+## Training the Model
 
-- The trained model file can be large; use Git LFS to manage it.
-- Add any additional configuration or environment variables your app needs.
-- Check the logs for warnings about Keras and PIL dependencies.
+To retrain the CNN:
+
+```
+python train_model.py
+```
+
+The trained model will be saved to:
+
+```
+model/brain_tumor_model.h5
+```
 
 ---
 
-## License
+## Deployment
 
-MIT License © Ayaan Shaikh
+Backend deployment stack:
+
+```
+Flask
+↓
+Gunicorn
+↓
+Systemd Service
+↓
+Nginx Reverse Proxy
+↓
+VPS
+```
+
+Frontend is deployed using Vercel.
+
+---
+
+## Project Structure
+
+```
+diagnosica
+│
+├── backend
+│   └── app.py
+│
+├── frontend
+│
+├── dataset
+│
+├── model
+│   └── brain_tumor_model.h5
+│
+├── train_model.py
+└── requirements.txt
+```
+
+---
+
+## Disclaimer
+
+This project is intended for educational and demonstration purposes only. It is not a medical diagnostic tool and should not be used for clinical decisions.
