@@ -1,1 +1,6 @@
 backend/model/brain_tumor_model.h5
+dataset/*
+.venv/
+__pycache__/
+*.pyc
+.env
