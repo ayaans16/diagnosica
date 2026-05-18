@@ -15,9 +15,6 @@ The project combines machine learning, backend infrastructure, and modern web de
 Frontend:
 https://diagnosica.ayaanshaikh.ca
 
-API Endpoint:
-https://brainapi.ayaanshaikh.ca/predict
-
 ```
 User Upload
      ↓
@@ -58,13 +55,6 @@ Prediction Response
 * Flask
 * Gunicorn
 * Nginx
-
-### Infrastructure
-
-* Linux VPS
-* Systemd service management
-* Cloudflare DNS
-* HTTPS via Certbot
 
 ### Frontend
 
