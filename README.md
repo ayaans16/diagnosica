@@ -20,7 +20,7 @@ User Upload
      ↓
 Frontend (Vercel)
      ↓
-Flask API (Gunicorn + Nginx)
+Flask API (Gunicorn + Caddy)
      ↓
 TensorFlow Model (MobileNetV2)
      ↓
@@ -55,7 +55,7 @@ Prediction Response
 * Python
 * Flask
 * Gunicorn
-* Nginx
+* Caddy
 
 ### Frontend
 
@@ -121,7 +121,7 @@ Prediction logic:
 Clone the repository:
 
 ```
-git clone https://github.com/YOUR_USERNAME/diagnosica.git
+git clone https://github.com/ayaans16/diagnosica.git
 cd diagnosica
 ```
 
@@ -186,7 +186,7 @@ Gunicorn
 ↓
 Systemd Service
 ↓
-Nginx Reverse Proxy
+Caddy Reverse Proxy (Docker)
 ↓
 VPS
 ```
