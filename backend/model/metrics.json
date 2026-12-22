@@ -1,0 +1,10 @@
+{
+  "scans": 253,
+  "distinct_scans": 201,
+  "cross_validation": {
+    "accuracy": 0.885,
+    "sensitivity": 0.895,
+    "specificity": 0.871,
+    "auc": 0.949
+  }
+}

@@ -1,5 +1,6 @@
-tensorflow
+tensorflow>=2.16
 flask
-numpy 
+flask-cors
+numpy
 pillow
 scipy

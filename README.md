@@ -2,7 +2,7 @@
     <img src="https://cdn.discordapp.com/emojis/1008463103324848268.gif" width="50"/>
   <h1>Diagnosica</h1>
     A medical image diagnosis assistant focused on brain tumor detection using deep learning.  <br>
-    https://www.diagnosica.ayaanshaikh.ca<br>
+    https://diagnosica.ayaanshaikh.ca<br>
     <sub>Built using Python, TensorFlow & Keras</sub>
    <br><br>
 The project combines machine learning, backend infrastructure, and modern web deployment to deliver a complete end-to-end diagnostic system.
@@ -22,7 +22,7 @@ Frontend (Vercel)
      ↓
 Flask API (Gunicorn + Nginx)
      ↓
-TensorFlow CNN Model
+TensorFlow Model (MobileNetV2)
      ↓
 Prediction Response
 ```
@@ -31,12 +31,12 @@ Prediction Response
 
 ## Features
 
-- Brain tumor detection using MRI scans-
-- Deep learning convolutional neural network (CNN)
+- Brain tumor detection using MRI scans
+- Transfer learning from a pretrained MobileNetV2
 - Real-time predictions through a REST API
 - Drag-and-drop image upload interface
 - Confidence score for predictions
-- Fully deployed production backend
+- Reports an error when the model is unreachable, never a made-up result
 
 ---
 
@@ -48,6 +48,7 @@ Prediction Response
 * Keras
 * NumPy
 * Pillow
+* SciPy
 
 ### Backend
 
@@ -67,28 +68,20 @@ Prediction Response
 
 ## Model Overview
 
-The brain tumor detection model is a convolutional neural network trained on labeled MRI images.
+Each scan is cropped to the brain, padded to a square and resized to 224x224. A frozen MobileNetV2 (pretrained on ImageNet, cut at `block_13_expand_relu`) turns it into features, and a class-balanced logistic regression layer outputs the tumor score.
 
-Architecture:
+### Accuracy
 
-```
-Conv2D (32 filters)
-MaxPooling
+5-fold cross-validation on the 253 images in `dataset/`. Only about 200 are distinct, so copies of a scan are always kept in the same fold.
 
-Conv2D (64 filters)
-MaxPooling
+| Model | Accuracy | Sensitivity | Specificity | AUC |
+| --- | --- | --- | --- | --- |
+| Previous CNN, trained from scratch (1 run) | 75.9% | 85.8% | 60.2% | 0.835 |
+| Current (mean of 3 runs) | 88.5% | 89.5% | 87.1% | 0.949 |
 
-Conv2D (128 filters)
-MaxPooling
+Sensitivity is the share of tumor scans caught. Specificity is the share of healthy scans correctly cleared.
 
-Flatten
-Dropout
-
-Dense (128)
-Dense (1 sigmoid)
-```
-
-The model outputs a probability score representing the likelihood that a tumor is present.
+These numbers have limits: the dataset is small, has no patient IDs, and the model has not been tested on scans from any other source. Expect lower accuracy on new scans. The score is not a calibrated probability, and the model gives an answer for any image, including ones that are not brain MRIs.
 
 ---
 
@@ -151,26 +144,33 @@ Run the backend:
 python backend/app.py
 ```
 
-The API will run at:
+The app and API will run at:
 
 ```
-http://localhost:5000
+http://127.0.0.1:5001
 ```
 
 ---
 
 ## Training the Model
 
-To retrain the CNN:
+To retrain the model and re-measure its accuracy:
 
 ```
 python train_model.py
 ```
 
-The trained model will be saved to:
+The first run downloads the MobileNetV2 weights (about 9 MB). The model and its metrics are saved to:
 
 ```
-model/brain_tumor_model.h5
+backend/model/brain_tumor_model.keras
+backend/model/metrics.json
+```
+
+## Tests
+
+```
+python -m unittest discover tests
 ```
 
 ---
@@ -191,7 +191,7 @@ Nginx Reverse Proxy
 VPS
 ```
 
-Frontend is deployed using Vercel.
+Frontend is deployed using Vercel. `vercel.json` forwards `/predict` to the backend at `brainapi.ayaanshaikh.ca`, so that domain must resolve to the VPS.
 
 ---
 
@@ -199,19 +199,16 @@ Frontend is deployed using Vercel.
 
 ```
 diagnosica
-│
 ├── backend
-│   └── app.py
-│
-├── frontend
-│
-├── dataset
-│
-├── model
-│   └── brain_tumor_model.h5
-│
+│   ├── app.py            Flask API
+│   ├── preprocess.py     Image preparation shared by training and the API
+│   └── model             Trained model and its metrics
+├── dataset               MRI images, in yes/ and no/
+├── frontend              Static site
+├── tests
 ├── train_model.py
-└── requirements.txt
+├── requirements.txt
+└── vercel.json
 ```
 
 ---

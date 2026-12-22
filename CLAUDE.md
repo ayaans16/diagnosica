@@ -1,0 +1,1 @@
+- Model files are Git LFS-tracked `.h5` files; don't commit a retrained `model/brain_tumor_model.h5` without checking LFS is set up.

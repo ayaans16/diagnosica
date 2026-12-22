@@ -162,14 +162,6 @@
     font-family:'DM Mono',monospace; font-size:0.67rem;
     color:var(--text-mid); letter-spacing:0.14em; text-transform:uppercase;
   }
-  .proc-steps { width:100%; display:flex; flex-direction:column; gap:9px; }
-  .prow {
-    display:flex; align-items:center; gap:10px;
-    font-family:'DM Mono',monospace; font-size:0.59rem; color:var(--text-dim); letter-spacing:0.06em;
-  }
-  .prow .bar { flex:1; height:2px; background:var(--border); border-radius:1px; overflow:hidden; }
-  .prow .bfill { height:100%; background:var(--accent); width:0%; transition:width 0.4s ease; }
-  .prow .pval { width:26px; text-align:right; color:var(--text-mid); }
 
   /* RESULT */
   .result-section {
@@ -202,7 +194,7 @@
   .conf-fill.tf { background:var(--danger); }
   .conf-fill.sf { background:var(--safe); }
 
-  .meta-grid { display:grid; grid-template-columns:1fr 1fr; gap:7px; }
+  .meta-grid { display:grid; grid-template-columns:repeat(3, 1fr); gap:7px; }
   .meta-cell { background:var(--surface2); border:1px solid var(--border); border-radius:6px; padding:9px 11px; }
   .meta-key { font-family:'DM Mono',monospace; font-size:0.54rem; color:var(--text-dim); letter-spacing:0.14em; text-transform:uppercase; margin-bottom:2px; }
   .meta-val { font-family:'DM Mono',monospace; font-size:0.78rem; color:var(--text); letter-spacing:0.02em; }
@@ -213,9 +205,6 @@
     color:var(--text-dim); letter-spacing:0.07em; text-align:center;
     animation: fadeUp 0.55s 0.16s ease both;
   }
-  .foot a { color:var(--text-mid); text-decoration:none; }
-  .foot a:hover { color:var(--accent); }
-  .sep { margin:0 8px; }
 
   /* ERROR */
   .err-bar {

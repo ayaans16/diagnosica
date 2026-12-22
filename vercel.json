@@ -1,4 +1,7 @@
 {
   "buildCommand": "",
-  "outputDirectory": "frontend"
+  "outputDirectory": "frontend",
+  "rewrites": [
+    { "source": "/predict", "destination": "https://brainapi.ayaanshaikh.ca/predict" }
+  ]
 }
