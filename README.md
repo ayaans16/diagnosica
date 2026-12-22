@@ -36,6 +36,7 @@ Prediction Response
 - Real-time predictions through a REST API
 - Drag-and-drop image upload interface
 - Score from 0 to 1 for each scan
+- Heatmap of the areas that raised the score
 - Reports an error when the model is unreachable, never a made-up result
 
 ---
@@ -105,7 +106,8 @@ Example response:
 ```
 {
   "prediction": 0.65,
-  "tumor": true
+  "tumor": true,
+  "heatmap": "data:image/png;base64,..."
 }
 ```
 
@@ -113,6 +115,8 @@ Prediction logic:
 
 * `tumor = true` if prediction ≥ 0.5
 * `tumor = false` if prediction < 0.5
+
+`heatmap` is a transparent image with the same shape as the upload. Red marks the areas that raised the score more than on a typical scan (see `backend/heatmap.py`). It shows what influenced the model, not where a tumor begins and ends.
 
 ---
 
@@ -179,6 +183,7 @@ The first run downloads the MobileNetV2 weights (about 9 MB). The model and its 
 ```
 backend/model/brain_tumor_model.keras
 backend/model/metrics.json
+backend/model/typical_evidence.npy
 ```
 
 ## Tests
@@ -215,6 +220,7 @@ Frontend is built and deployed by Vercel, using the commands in `vercel.json`. `
 diagnosica
 ├── backend
 │   ├── app.py            Flask API
+│   ├── heatmap.py        Which areas raised the score
 │   ├── preprocess.py     Image preparation shared by training and the API
 │   └── model             Trained model and its metrics
 ├── dataset               MRI images, in yes/ and no/

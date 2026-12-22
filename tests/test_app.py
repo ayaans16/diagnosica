@@ -1,9 +1,11 @@
+import base64
 import io
 import sys
 import unittest
 from pathlib import Path
 from unittest import mock
 
+import numpy as np
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -26,6 +28,7 @@ class PredictTest(unittest.TestCase):
                 self.assertEqual(response.status_code, 200)
                 self.assertIs(response.json["tumor"], tumor)
                 self.assertEqual(response.json["tumor"], response.json["prediction"] >= 0.5)
+                self.assertTrue(response.json["heatmap"].startswith("data:image/png;base64,"))
 
     def test_accepts_blank_and_transparent_images(self):
         for mode in ("L", "RGBA"):
@@ -40,6 +43,26 @@ class PredictTest(unittest.TestCase):
         scan = (ROOT / "dataset/yes/Y1.jpg").read_bytes()
         self.assertEqual(self.post(scan[: len(scan) // 2]).status_code, 400)
         self.assertEqual(self.post(b"0" * (11 * 1024 * 1024)).status_code, 413)
+
+    def test_heatmap_averages_to_the_score(self):
+        scan = backend.prepare(backend.open_image(ROOT / "dataset/yes/Y1.jpg"))
+        scores, features = backend.model.predict(backend.to_batch([scan]), verbose=0)
+        cells = backend.heatmap.evidence(features, backend.weights[:, 0], backend.bias)
+        self.assertAlmostEqual(1 / (1 + np.exp(-cells.mean())), float(scores[0][0]), places=4)
+
+    def test_heatmap_lines_up_with_the_original_image(self):
+        # A bright square off-center in a wide image; mark the cell at its middle.
+        image = Image.new("L", (900, 300))
+        image.paste(255, (600, 50, 800, 250))
+        cells = np.zeros((14, 14))
+        cells[6:8, 6:8] = 100
+        url = backend.heatmap.render(cells, image)
+        overlay = Image.open(io.BytesIO(base64.b64decode(url.split(",")[1])))
+        self.assertAlmostEqual(overlay.width / overlay.height, 3, places=1)
+        rows, cols = np.nonzero(np.asarray(overlay)[..., 3] > 100)
+        scale = 900 / overlay.width
+        self.assertAlmostEqual(cols.mean() * scale, 700, delta=5)
+        self.assertAlmostEqual(rows.mean() * scale, 150, delta=5)
 
     def test_model_failure_is_not_reported_as_a_bad_image(self):
         backend.app.testing = False

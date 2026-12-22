@@ -43,6 +43,11 @@ export default function Home() {
               from 0 to 1. Scores of 0.5 and up are called a tumor.
             </p>
             <p>
+              The <em>red areas</em> on a result are the parts of the scan that raised the score
+              more than they would on a typical scan. They often land on the tumor, but they can
+              also miss it or pick up the skull.
+            </p>
+            <p>
               It&apos;s a student project and <em>not a medical tool</em>. Expect it to do worse on
               scans from other sources, and to give an answer even when the picture isn&apos;t a
               brain.

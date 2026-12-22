@@ -5,6 +5,7 @@ a frozen MobileNetV2 (pretrained on ImageNet) and only a logistic regression
 layer is fitted on top.
 """
 import json
+import sys
 from pathlib import Path
 
 import numpy as np
@@ -12,14 +13,15 @@ import tensorflow as tf
 from PIL import Image, ImageOps
 from scipy.optimize import minimize
 
-from backend.preprocess import IMAGE_SIZE, load_scan, to_batch
-
 ROOT = Path(__file__).resolve().parent
+sys.path.insert(0, str(ROOT / "backend"))
+from heatmap import FEATURE_LAYER, evidence  # noqa: E402
+from preprocess import IMAGE_SIZE, load_scan, to_batch  # noqa: E402
+
 DATA_DIR = ROOT / "dataset"
 MODEL_DIR = ROOT / "backend" / "model"
 CLASSES = ("no", "yes")  # index is the label: 1 = tumor
 
-FEATURE_LAYER = "block_13_expand_relu"  # mid-level features beat the final layer here
 AUGMENTED_COPIES = 8
 L2 = 0.1
 FOLDS = 5
@@ -141,6 +143,13 @@ def cross_validate(features, labels, groups):
     return {key: round(float(np.mean([r[key] for r in results])), 3) for key in results[0]}
 
 
+def typical_evidence(extractor, scans, labels, weights, bias):
+    """Average evidence per grid cell, counting both classes equally."""
+    grid = tf.keras.Model(extractor.input, extractor.get_layer(FEATURE_LAYER).output)
+    cells = evidence(grid.predict(to_batch(scans), verbose=0), weights, bias)
+    return np.mean([cells[labels == label].mean(axis=0) for label in (0, 1)], axis=0)
+
+
 def main():
     scans, labels = load_dataset()
     groups = group_duplicates(scans)
@@ -163,6 +172,8 @@ def main():
 
     MODEL_DIR.mkdir(exist_ok=True)
     model.save(MODEL_DIR / "brain_tumor_model.keras")
+    typical = typical_evidence(extractor, scans, labels, weights, bias)
+    np.save(MODEL_DIR / "typical_evidence.npy", typical.astype("float32"))
     report = {"scans": len(scans), "distinct_scans": distinct, "cross_validation": metrics}
     (MODEL_DIR / "metrics.json").write_text(json.dumps(report, indent=2) + "\n")
     print(f"Saved model and metrics to {MODEL_DIR}")

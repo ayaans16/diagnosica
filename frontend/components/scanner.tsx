@@ -14,13 +14,14 @@ const SAMPLES = [
 
 type Status =
   | { state: "empty" | "working" }
-  | { state: "done"; tumor: boolean; score: number }
+  | { state: "done"; tumor: boolean; score: number; heatmap?: string }
   | { state: "error"; message: string };
 
 export function Scanner() {
   const [status, setStatus] = useState<Status>({ state: "empty" });
   const [preview, setPreview] = useState<string | null>(null);
   const [size, setSize] = useState("");
+  const [showHeatmap, setShowHeatmap] = useState(true);
   const [dragging, setDragging] = useState(false);
   const tile = useRef<HTMLElement>(null);
   const latest = useRef(0); // ignores replies for a scan that has since been replaced
@@ -59,8 +60,8 @@ export function Scanner() {
         return reject("That file couldn't be read as an image. Try another one.");
       }
       if (!res.ok) throw new Error(`Status ${res.status}`);
-      const { tumor, prediction } = await res.json();
-      if (id === latest.current) setStatus({ state: "done", tumor, score: prediction });
+      const { tumor, prediction, heatmap } = await res.json();
+      if (id === latest.current) setStatus({ state: "done", tumor, score: prediction, heatmap });
     } catch {
       // Never show a result the model did not produce.
       if (id === latest.current) {
@@ -145,10 +146,23 @@ export function Scanner() {
               className="absolute inset-0 size-full object-contain"
             />
           )}
+          {status.state === "done" && status.heatmap && (
+            <img
+              src={status.heatmap}
+              alt=""
+              className={`absolute inset-0 size-full object-contain transition-opacity duration-500 motion-reduce:transition-none starting:opacity-0 ${
+                showHeatmap ? "" : "opacity-0"
+              }`}
+            />
+          )}
         </div>
 
         <div aria-live="polite" className="pointer-events-none relative p-5">
-          <Result status={status} />
+          <Result
+            status={status}
+            showHeatmap={showHeatmap}
+            onToggleHeatmap={() => setShowHeatmap(!showHeatmap)}
+          />
         </div>
 
         {status.state === "working" && (
@@ -215,7 +229,11 @@ function Prompt() {
   );
 }
 
-function Result({ status }: { status: Status }) {
+function Result({ status, showHeatmap, onToggleHeatmap }: {
+  status: Status;
+  showHeatmap: boolean;
+  onToggleHeatmap: () => void;
+}) {
   const heading = "text-[32px] leading-tight font-medium tracking-[-0.04em]";
 
   switch (status.state) {
@@ -248,10 +266,29 @@ function Result({ status }: { status: Status }) {
               <Scramble text={status.tumor ? "Tumor detected" : "No tumor detected"} />
             </h2>
             <p className="mt-1 text-pretty text-white/80">
-              It can be wrong either way, so don&apos;t rely on it for health decisions.
+              {status.heatmap &&
+                "Red areas pushed the score toward a tumor. They aren't an outline of one. "}
+              The model can be wrong either way, so don&apos;t rely on it for health decisions.
             </p>
           </div>
-          <Scale score={status.score} />
+          <div>
+            <div className="mb-3 flex justify-between text-white/80">
+              <p>
+                Score{" "}
+                <span className="font-mono tracking-normal text-white">{status.score.toFixed(3)}</span>
+              </p>
+              {status.heatmap && (
+                <button
+                  type="button"
+                  onClick={onToggleHeatmap}
+                  className="pointer-events-auto font-medium underline-offset-3 hover:text-white hover:underline"
+                >
+                  {showHeatmap ? "Hide heatmap" : "Show heatmap"}
+                </button>
+              )}
+            </div>
+            <Scale score={status.score} />
+          </div>
         </div>
       );
   }
@@ -260,23 +297,18 @@ function Result({ status }: { status: Status }) {
 /** Shows where the score falls between 0 and 1, with a gap at the 0.5 cutoff. */
 function Scale({ score }: { score: number }) {
   return (
-    <div>
-      <p className="mb-3 text-white/80">
-        Score <span className="font-mono tracking-normal text-white">{score.toFixed(3)}</span>
-      </p>
-      <div aria-hidden>
-        <div className="relative flex h-1 gap-1.5">
-          <div className="flex-1 rounded-full bg-clear" />
-          <div className="flex-1 rounded-full bg-tumor" />
-          <div
-            className="absolute top-1/2 size-4 -translate-1/2 rounded-full border-3 border-black bg-white"
-            style={{ left: `${score * 100}%` }}
-          />
-        </div>
-        <div className="mt-2 flex justify-between text-sm text-white/70">
-          <span>No tumor</span>
-          <span>Tumor</span>
-        </div>
+    <div aria-hidden>
+      <div className="relative flex h-1 gap-1.5">
+        <div className="flex-1 rounded-full bg-clear" />
+        <div className="flex-1 rounded-full bg-tumor" />
+        <div
+          className="absolute top-1/2 size-4 -translate-1/2 rounded-full border-3 border-black bg-white"
+          style={{ left: `${score * 100}%` }}
+        />
+      </div>
+      <div className="mt-2 flex justify-between text-sm text-white/70">
+        <span>No tumor</span>
+        <span>Tumor</span>
       </div>
     </div>
   );
