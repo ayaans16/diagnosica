@@ -35,7 +35,7 @@ Prediction Response
 - Transfer learning from a pretrained MobileNetV2
 - Real-time predictions through a REST API
 - Drag-and-drop image upload interface
-- Confidence score for predictions
+- Score from 0 to 1 for each scan
 - Reports an error when the model is unreachable, never a made-up result
 
 ---
@@ -59,9 +59,9 @@ Prediction Response
 
 ### Frontend
 
-* HTML
-* CSS
-* JavaScript
+* Next.js (static export)
+* TypeScript
+* Tailwind CSS
 * Deployed on Vercel
 
 ---
@@ -144,10 +144,24 @@ Run the backend:
 python backend/app.py
 ```
 
-The app and API will run at:
+The API will run at:
 
 ```
 http://127.0.0.1:5001
+```
+
+In a second terminal, run the frontend (needs Node 20.9 or later). It forwards `/predict` to the local API:
+
+```
+cd frontend
+npm install
+npm run dev
+```
+
+Then open:
+
+```
+http://localhost:3000
 ```
 
 ---
@@ -191,7 +205,7 @@ Caddy Reverse Proxy (Docker)
 VPS
 ```
 
-Frontend is deployed using Vercel. `vercel.json` forwards `/predict` to the backend at `brainapi.ayaanshaikh.ca`, so that domain must resolve to the VPS.
+Frontend is built and deployed by Vercel, using the commands in `vercel.json`. `vercel.json` forwards `/predict` to the backend at `brainapi.ayaanshaikh.ca`, so that domain must resolve to the VPS.
 
 ---
 
@@ -204,7 +218,10 @@ diagnosica
 │   ├── preprocess.py     Image preparation shared by training and the API
 │   └── model             Trained model and its metrics
 ├── dataset               MRI images, in yes/ and no/
-├── frontend              Static site
+├── frontend
+│   ├── app               Page, layout and theme
+│   ├── components        Upload and result UI
+│   └── public            Sample scans
 ├── tests
 ├── train_model.py
 ├── requirements.txt

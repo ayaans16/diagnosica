@@ -1,0 +1,48 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-geist), system-ui, sans-serif;
+  --font-serif: var(--font-newsreader), Georgia, serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+}
+
+@theme {
+  --color-ink: #171717;
+  --color-quiet: #757575;
+  --color-tumor: #ff7a66;
+  --color-clear: #8fd0b0;
+
+  --animate-sweep: sweep 1.6s ease-in-out infinite;
+
+  @keyframes sweep {
+    from { transform: translateY(-100%); }
+    to { transform: translateY(100%); }
+  }
+}
+
+@layer base {
+  html { color-scheme: light; }
+  a, button { @apply outline-offset-3 focus-visible:outline-2 focus-visible:outline-current; }
+  button { @apply cursor-pointer; }
+  em { @apply font-serif text-[1.06em] leading-none; }
+}
+
+/* Old-monitor lines. Decorative images only: never over a scan being read. */
+@utility scanlines {
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: repeating-linear-gradient(#0000 0 2px, #0006 2px 4px);
+  }
+}
+
+/* Shows an element only in a soft circle around --x, --y. */
+@utility lens {
+  mask-image: radial-gradient(circle 220px at var(--x, 62%) var(--y, 30%), #000 30%, #0000);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}

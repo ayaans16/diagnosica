@@ -13,17 +13,11 @@ from preprocess import load_scan, to_batch  # noqa: E402
 MODEL_PATH = BACKEND_DIR / "model" / "brain_tumor_model.keras"
 THRESHOLD = 0.5
 
-# Also serves the frontend, so the whole app runs locally from one command.
-app = Flask(__name__, static_folder=str(BACKEND_DIR.parent / "frontend"), static_url_path="")
+app = Flask(__name__, static_folder=None)
 app.config["MAX_CONTENT_LENGTH"] = 10 * 1024 * 1024
 CORS(app)
 
 model = load_model(MODEL_PATH)
-
-
-@app.get("/")
-def index():
-    return app.send_static_file("index.html")
 
 
 @app.errorhandler(413)
