@@ -22,7 +22,8 @@ CORS(app)
 classifier = load_model(MODEL_DIR / "brain_tumor_model.keras")
 model = Model(
     classifier.input,
-    [classifier.output, classifier.get_layer(heatmap.FEATURE_LAYER).output],
+    # outputs[0], not output: newer Keras versions return a list from output.
+    [classifier.outputs[0], classifier.get_layer(heatmap.FEATURE_LAYER).output],
 )
 weights, bias = classifier.layers[-1].get_weights()
 typical_evidence = np.load(MODEL_DIR / "typical_evidence.npy")
